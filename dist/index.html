@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1014">
+  <meta name="description" content="รวม TFT Comp Tier List จากหลายแหล่ง ค้นหาคอมป์และจัดอันดับทีมของคุณเอง">
+  <title>Comp Lab — TFT Comp Tier List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/assets/hero.webp" as="image">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/planner.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">ข้ามไปที่รายการคอมป์</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="#meta" aria-label="Comp Lab หน้าหลัก">
+        <span class="brand-symbol" aria-hidden="true"><span></span></span>
+        <span>COMP<span class="brand-accent">LAB</span></span>
+      </a>
+      <nav class="nav" aria-label="เมนูหลัก">
+        <a href="#meta" data-view="meta" aria-current="page">Tier List</a>
+        <a href="#mine" data-view="mine">คอมป์ของฉัน</a>
+        <a href="#sources" data-view="sources">แหล่งข้อมูล</a>
+      </nav>
+      <button class="button accent header-add" type="button" data-add><i class="icon icon-plus" aria-hidden="true"></i><span>เพิ่มคอมป์</span></button>
+    </div>
+  </header>
+
+  <main class="shell" id="content">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-content">
+        <div class="hero-context"><span id="set-label">SET 19</span><span class="context-divider"></span><span id="set-name">PRISMATIC TOUR</span></div>
+        <h1 id="hero-heading">TFT COMP<br><span>TIER LIST</span></h1>
+        <p>เทียบคอมป์จากหลายแหล่ง แล้วเก็บทีมโปรดไว้ในลิสต์ของคุณ</p>
+      </div>
+    </section>
+
+    <section id="board" aria-labelledby="board-title">
+      <div class="section-heading">
+        <div><h2 id="board-title">สำรวจคอมป์</h2><p id="board-note">อันดับ Tier ตามแต่ละแหล่งข้อมูล</p></div>
+        <button id="refresh" class="button quiet" type="button"><i class="icon icon-refresh" aria-hidden="true"></i> เช็กอัปเดต</button>
+      </div>
+      <div class="filters" aria-label="ตัวกรองคอมป์">
+        <label class="search-field">
+          <i class="icon icon-search" aria-hidden="true"></i><span class="sr-only">ค้นหาคอมป์หรือแชมเปี้ยน</span>
+          <input id="search" type="search" placeholder="ค้นหาคอมป์หรือแชมเปี้ยน…" autocomplete="off">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <label class="select-field" id="source-field"><span class="sr-only">แหล่งข้อมูล</span><select id="source"><option value="">ทุกแหล่งข้อมูล</option></select></label>
+        <label class="select-field"><span class="sr-only">สไตล์การเล่น</span><select id="style"><option value="">ทุกสไตล์</option><option>Fast 8</option><option>Fast 9</option><option>Reroll</option><option>Standard</option><option>Flex</option></select></label>
+      </div>
+      <div class="board-status"><div class="tier-filters" id="tier-filters" aria-label="กรองตาม Tier"></div><p id="results" aria-live="polite"></p></div>
+      <div id="comp-list" aria-busy="true"><p class="empty">กำลังโหลดคอมป์…</p></div>
+    </section>
+
+    <section id="source-panel" hidden aria-labelledby="source-heading">
+      <div class="section-heading"><div><h2 id="source-heading">แหล่งข้อมูล</h2><p>แพตช์และเวลาที่ตรวจข้อมูลล่าสุดของแต่ละเว็บ</p></div><button class="button quiet" type="button" data-refresh-sources><i class="icon icon-refresh" aria-hidden="true"></i> เช็กอัปเดต</button></div>
+      <div id="source-list" class="source-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-inner"><span class="footer-wordmark">COMP LAB</span><p>Comp Lab is a fan project. Riot Games does not endorse or sponsor this project.</p><a href="https://developer.riotgames.com/docs/tft#data-dragon" target="_blank" rel="noopener noreferrer">Riot Data Dragon</a></div></footer>
+
+  <dialog id="details" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="dialog-header"><h2 id="editor-title">เพิ่มคอมป์</h2><button class="icon-button" type="button" data-close="editor" aria-label="ปิด"><i class="icon icon-close" aria-hidden="true"></i></button></div>
+      <label>ชื่อคอมป์<input name="name" required maxlength="65" placeholder="เช่น Classical Jhin"></label>
+      <div class="form-grid">
+        <label>Tier<select name="tier"><option>S</option><option>A</option><option>B</option><option>C</option><option>D</option><option>X</option></select></label>
+        <label>สไตล์<select name="style"><option value="">เลือกสไตล์</option><option>Fast 8</option><option>Fast 9</option><option>Reroll</option><option>Standard</option><option>Flex</option></select></label>
+      </div>
+      <label>แชมเปี้ยน<input name="units" maxlength="180" placeholder="Jhin, Sona, Leona"><small>คั่นชื่อด้วยจุลภาค</small></label>
+      <label>โน้ต<textarea name="note" rows="3" maxlength="500" placeholder="ไอเทมหลัก จังหวะโรล หรือเงื่อนไขที่น่าเล่น"></textarea></label>
+      <p id="form-message" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button danger" type="button" id="remove" hidden>ลบคอมป์</button><button class="button accent" type="submit">บันทึกคอมป์</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

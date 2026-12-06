@@ -1,0 +1,9 @@
+{
+  "name": "comp-lab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node dev.cjs", "test": "node --test test/*.cjs" },
+  "dependencies": {
+    "cheerio": "1.2.0"
+  }
+}
