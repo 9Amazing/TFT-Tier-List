@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": "dist",
-  "functions": { "api/meta.js": { "maxDuration": 15 }, "api/comp.js": { "maxDuration": 15 } }
+  "functions": { "api/meta.js": { "maxDuration": 15 }, "api/comp.js": { "maxDuration": 15 }, "api/catalog.js": { "maxDuration": 15 } }
 }

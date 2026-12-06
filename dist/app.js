@@ -3,7 +3,8 @@
 const $ = (query) => document.querySelector(query);
 const tiers = ['S', 'A', 'B', 'C', 'D', 'X'];
 const tierNames = { S: 'S Tier', A: 'A Tier', B: 'B Tier', C: 'C Tier', D: 'D Tier', X: 'Situational' };
-const viewNames = ['meta', 'mine', 'sources'];
+const viewNames = ['meta', 'items', 'augments', 'bis', 'mine', 'sources'];
+const catalogViews = new Set(['items', 'augments', 'bis']);
 const storageKey = 'comp-lab-preferences-v1';
 const pageSize = 6;
 const state = { feed: { sources: [] }, catalog: {}, items: {}, itemNames: {}, itemVersion: '', planner: null, version: '', view: 'meta', tier: '', expanded: new Set(), notes: readNotes() };
@@ -169,6 +170,7 @@ function renderFeed() {
   }
   renderBoard();
   renderSources();
+  CompCatalog.redraw();
 }
 
 async function getJson(path) {
@@ -191,7 +193,6 @@ async function updateFeed(manual = false) {
   requestPending = getJson('/api/meta').then(applyFeed).then(() => {
     const total = state.feed.sources.filter(source => source.status === 'live').length;
     if (manual) announce(total ? `ตรวจข้อมูลได้ ${total} จาก ${state.feed.sources.length} แหล่ง` : 'ตอนนี้ยังใช้ข้อมูลที่บันทึกไว้');
-    if (state.feed.sources.some(source => source.comps.length)) document.title = 'Comp Lab — TFT Comp Tier List';
   }).catch(() => {
     if (manual) announce('เช็กอัปเดตไม่ได้ในตอนนี้');
   }).finally(() => {
@@ -214,20 +215,36 @@ function clearFilters() {
 function setView() {
   const urlView = location.hash.slice(1);
   state.view = viewNames.includes(urlView) ? urlView : 'meta';
+  const catalog = catalogViews.has(state.view);
   clearFilters();
   for (const link of document.querySelectorAll('.nav [data-view]')) {
-    if (link.dataset.view === state.view) link.setAttribute('aria-current', 'page');
+    if (link.dataset.view === state.view || (catalog && link.dataset.view === 'meta')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  $('#board').hidden = state.view === 'sources';
+  for (const link of document.querySelectorAll('[data-meta-tab]')) {
+    if (link.dataset.metaTab === state.view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  $('#board').hidden = state.view === 'sources' || catalog;
   $('#source-panel').hidden = state.view !== 'sources';
+  $('#catalog-panel').hidden = !catalog;
+  const [heading, accent, text] = {
+    items: ['ITEMS', 'TIER LIST', 'เทียบอันดับไอเทม สถิติ และสูตรผสมของ Set ปัจจุบัน'],
+    augments: ['AUGMENTS', 'TIER LIST', 'ค้นหาเอฟเฟกต์และเทียบ Tier ของ Silver, Gold และ Prismatic'],
+    bis: ['BEST IN SLOT', 'CHAMPION BUILDS', 'เลือกแชมเปี้ยนเพื่อดูไอเทมแนะนำและชุดที่ใช้ในแต่ละคอมป์'],
+  }[state.view] ?? ['TFT COMP', 'TIER LIST', 'เทียบคอมป์จากหลายแหล่ง แล้วเก็บทีมโปรดไว้ในลิสต์ของคุณ'];
+  $('#hero-heading').innerHTML = `${heading}<br><span>${accent}</span>`;
+  document.title = `Comp Lab — ${{ items: 'Items Tier List', augments: 'Augments Tier List', bis: 'Best in Slot', mine: 'คอมป์ของฉัน', sources: 'แหล่งข้อมูล' }[state.view] ?? 'TFT Comp Tier List'}`;
+  $('#hero-description').textContent = text;
+  $('#page-hero').classList.toggle('hero-compact', catalog);
   $('#source-field').hidden = state.view !== 'meta';
   $('#refresh').hidden = state.view !== 'meta';
   $('#board-title').textContent = state.view === 'mine' ? 'คอมป์ของฉัน' : 'สำรวจคอมป์';
   $('#board-note').textContent = state.view === 'mine' ? 'รายการที่บันทึกและคอมป์ที่คุณสร้างในเบราว์เซอร์นี้' : 'อันดับ Tier ตามแต่ละแหล่งข้อมูล';
   renderBoard();
   renderSources();
-  if (feedLoaded && state.view !== 'meta') (state.view === 'sources' ? $('#source-panel') : $('#board')).scrollIntoView({ block: 'start' });
+  if (catalog) CompCatalog.open(state.view);
+  else if (feedLoaded && state.view !== 'meta') (state.view === 'sources' ? $('#source-panel') : $('#board')).scrollIntoView({ block: 'start' });
 }
 
 function champFor(unit) {
@@ -474,7 +491,7 @@ for (const input of [$('#search'), $('#style'), $('#source')]) input.addEventLis
 document.addEventListener('keydown', event => {
   if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest('input, textarea, select, dialog, [contenteditable]') && state.view !== 'sources') {
     event.preventDefault();
-    $('#search').focus();
+    $(catalogViews.has(state.view) ? '#catalog-search' : '#search').focus();
   }
 });
 document.addEventListener('error', event => {
@@ -484,17 +501,21 @@ document.addEventListener('error', event => {
   else if (img.classList.contains('card-art')) img.remove();
 }, true);
 
+CompCatalog.setup({ getJson, escape, keyName, normalize, resolveUnit, championArt, itemMarkup, checkedDate, announce,
+  getState: () => state, getComps: liveComps, previewFor, sourceName, showDetails });
 setView();
 getJson('/assets/champions.json').then(catalog => {
   state.version = catalog.version;
   state.catalog = Object.fromEntries(Object.entries(catalog.data).map(([id, champ]) => [normalize(id), champ]));
   renderBoard();
+  CompCatalog.redraw();
   if (openDetail) drawDetails(openDetail);
 }).catch(() => {});
 getJson('/assets/items.json').then(catalog => {
   state.itemVersion = catalog.version;
   state.items = Object.fromEntries(Object.values(catalog.data).map(item => [normalize(item.id), item]));
   state.itemNames = Object.fromEntries(Object.values(catalog.data).map(item => [keyName(item.name), item]));
+  CompCatalog.redraw();
   if (openDetail) drawDetails(openDetail);
 }).catch(() => {});
 getJson('/assets/planner-19.json').then(planner => {

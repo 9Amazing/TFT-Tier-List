@@ -12,6 +12,7 @@
   <link rel="preload" href="/assets/hero.webp" as="image">
   <link rel="stylesheet" href="/styles.css">
   <script defer src="/planner.js"></script>
+  <script defer src="/catalog.js"></script>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -32,13 +33,16 @@
   </header>
 
   <main class="shell" id="content">
-    <section class="hero" aria-labelledby="hero-heading">
+    <section class="hero" id="page-hero" aria-labelledby="hero-heading">
       <div class="hero-content">
         <div class="hero-context"><span id="set-label">SET 19</span><span class="context-divider"></span><span id="set-name">PRISMATIC TOUR</span></div>
         <h1 id="hero-heading">TFT COMP<br><span>TIER LIST</span></h1>
-        <p>เทียบคอมป์จากหลายแหล่ง แล้วเก็บทีมโปรดไว้ในลิสต์ของคุณ</p>
+        <p id="hero-description">เทียบคอมป์จากหลายแหล่ง แล้วเก็บทีมโปรดไว้ในลิสต์ของคุณ</p>
       </div>
     </section>
+    <nav class="meta-nav" aria-label="หมวด Tier List">
+      <a href="#meta" data-meta-tab="meta" aria-current="page">Comps</a><a href="#items" data-meta-tab="items">Items</a><a href="#augments" data-meta-tab="augments">Augments</a><a href="#bis" data-meta-tab="bis">BIS</a>
+    </nav>
 
     <section id="board" aria-labelledby="board-title">
       <div class="section-heading">
@@ -62,11 +66,26 @@
       <div class="section-heading"><div><h2 id="source-heading">แหล่งข้อมูล</h2><p>แพตช์และเวลาที่ตรวจข้อมูลล่าสุดของแต่ละเว็บ</p></div><button class="button quiet" type="button" data-refresh-sources><i class="icon icon-refresh" aria-hidden="true"></i> เช็กอัปเดต</button></div>
       <div id="source-list" class="source-list"></div>
     </section>
+    <section id="catalog-panel" hidden aria-labelledby="catalog-heading">
+      <div class="section-heading">
+        <div><h2 id="catalog-heading"></h2><p id="catalog-note"></p></div>
+        <button class="button quiet" type="button" id="catalog-refresh"><i class="icon icon-refresh" aria-hidden="true"></i> เช็กอัปเดต</button>
+      </div>
+      <div class="filters catalog-filters" aria-label="ตัวกรอง">
+        <label class="search-field"><i class="icon icon-search" aria-hidden="true"></i><span class="sr-only" id="catalog-search-label">ค้นหา</span><input id="catalog-search" type="search" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+        <label class="select-field"><span class="sr-only">แหล่งข้อมูล</span><select id="catalog-source"></select></label>
+        <label class="select-field"><span class="sr-only">เรียงตาม</span><select id="catalog-sort"></select></label>
+      </div>
+      <div class="board-status catalog-status"><div class="tier-filters" id="catalog-categories" aria-label="หมวดหมู่"></div><p id="catalog-count" aria-live="polite"></p></div>
+      <div id="catalog-content" aria-busy="true"></div>
+      <details class="catalog-sources"><summary>แหล่งข้อมูลและแพตช์</summary><div id="catalog-source-details"></div></details>
+    </section>
   </main>
 
   <footer class="site-footer"><div class="shell footer-inner"><span class="footer-wordmark">COMP LAB</span><p>Comp Lab is a fan project. Riot Games does not endorse or sponsor this project.</p><a href="https://developer.riotgames.com/docs/tft#data-dragon" target="_blank" rel="noopener noreferrer">Riot Data Dragon</a></div></footer>
 
   <dialog id="details" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+  <dialog id="catalog-modal" aria-labelledby="catalog-modal-title"><div id="catalog-modal-content"></div></dialog>
   <dialog id="editor" aria-labelledby="editor-title">
     <form id="editor-form">
       <div class="dialog-header"><h2 id="editor-title">เพิ่มคอมป์</h2><button class="icon-button" type="button" data-close="editor" aria-label="ปิด"><i class="icon icon-close" aria-hidden="true"></i></button></div>
